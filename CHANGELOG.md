@@ -2,6 +2,11 @@
 
 La plus récente en premier. Phrases courtes, du point de vue du joueur.
 
+## 0.77.6 · 28/11/2026
+
+- Barres d'actions : un objet équipé posé dans une barre (bijou à utiliser...) gardait le carré vert du jeu,
+  qui débordait de la case ; il est retiré, la case est comme les autres.
+
 ## 0.77.5 · 28/11/2026
 
 - Métiers : sans premier métier principal (un seul métier appris, ou seulement les métiers secondaires), les

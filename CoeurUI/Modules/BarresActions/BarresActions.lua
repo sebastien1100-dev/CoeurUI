@@ -396,9 +396,11 @@ local function skin(b)
     -- Habit du jeu (cadre, fond d'emplacement) : invisible.
     local normal = b:GetNormalTexture()
     if normal then normal:SetAlpha(0) end
-    for _, key in ipairs({ "SlotBackground", "SlotArt", "FlyoutBorderShadow", "IconBorder" }) do
-        local t = b[key]
-        if t and t.SetAlpha then t:SetAlpha(0) end
+    -- « Border » : carré vert du jeu autour d'un objet équipé (bijou à utiliser...), qui débordait de la case.
+    for _, key in ipairs({ "SlotBackground", "SlotArt", "FlyoutBorderShadow", "IconBorder", "Border" }) do
+        local t = b[key] or (name and _G[name .. key]) -- ex. « MultiBarBottomRightButton1Border »
+        -- Invisibles pour de bon : le jeu remet lui-même leur transparence (carré vert à 0,5).
+        if t and t.SetAlpha then CUI:SkinHide(t) end
     end
     -- Animations d'incantation du jeu sur le bouton (remplissage pendant le sort, éclair rouge
     -- d'interruption, cible au sol) : invisibles. Le jeu les joue toujours, on ne les voit plus ;
