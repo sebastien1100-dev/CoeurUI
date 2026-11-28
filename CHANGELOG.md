@@ -2,6 +2,16 @@
 
 La plus récente en premier. Phrases courtes, du point de vue du joueur.
 
+## 0.76.0 · 28/11/2026
+
+- Infobulles et menus : la liste des noms proposés pendant la frappe (destinataire d'un courrier,
+  chuchotement, invitation...) prend le cadre ardoise des menus de CœurUI (plus de contour doré) ; noms
+  gris clair, blancs au survol sur une bande claire (plus de lueur rouge) ; consigne du bas en gris.
+
+## 0.75.2 · 28/11/2026
+
+- Courrier, envoi : la case du champ « À : » passait sous « Frais de port » ; elle s'arrête maintenant avant.
+
 ## 0.75.1 · 28/11/2026
 
 - Fiche du personnage : les icônes des objets équipés avaient de nouveau les coins arrondis du jeu (la

@@ -61,3 +61,10 @@ fait). Le module ne dépend de rien chez EllesmereUI.
    claire ; coches blanches ; sous-menus pareils.
 5. Infobulles et menus déroulants de CœurUI (fenêtre des réglages) : même cadre ; ligne survolée et choix en cours
    aux teintes du thème.
+
+## 0.76.0 · noms proposés pendant la frappe
+
+1. /reload. Aucune erreur Lua. `/cui version` : « 0.76.0 ».
+2. Courrier › envoi : taper le début d'un nom dans « À : » : liste au cadre ardoise (pas d'or), noms gris
+   clair, celui survolé ou choisi en blanc sur une bande claire, consigne du bas en gris.
+3. Tab et clic choisissent toujours le nom ; même liste pour un chuchotement (/w + début du nom).

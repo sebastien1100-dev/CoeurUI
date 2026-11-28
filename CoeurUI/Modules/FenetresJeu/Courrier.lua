@@ -271,6 +271,24 @@ local function skinSend()
         end
     end
     greyLabels(_G.SendMailCostMoneyFrame)
+    -- Champ « À : » : le jeu le fait plus long que sa case dessinée, il passait sous « Frais de port » ;
+    -- raccourci pour finir avant ce libellé (sa place dépend de la langue et du montant : refait à l'ouverture).
+    local nameBox, cost = _G.SendMailNameEditBox, _G.SendMailCostMoneyFrame
+    if nameBox and cost then
+        local function fitName()
+            local left = cost:GetLeft()
+            for _, r in ipairs({ cost:GetRegions() }) do
+                if r:GetObjectType() == "FontString" and r:IsShown() and (r:GetText() or "") ~= "" then
+                    local l = r:GetLeft()
+                    if l and (not left or l < left) then left = l end
+                end
+            end
+            local start = nameBox:GetLeft()
+            if left and start and left - start > 60 then nameBox:SetWidth(left - start - 14) end
+        end
+        f:HookScript("OnShow", function() _G.C_Timer.After(0, fitName) end)
+        if f:IsShown() then fitName() end
+    end
     color(_G.SendMailMoneyText, C.texteDiscret)
     hide(_G.SendMailMoneyInset)
     if _G.SendMailMoneyBg then CUI:SkinHideTextures(_G.SendMailMoneyBg) end

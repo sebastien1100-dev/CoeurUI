@@ -372,6 +372,65 @@ local function setupAnchor()
     end)
 end
 
+-- Liste des noms proposés pendant la frappe (destinataire d'un courrier, chuchotement, invitation...) :
+-- AutoCompleteBox, habillée comme un menu ; noms gris clair, blancs au survol (bande claire à la place
+-- de la lueur rouge du jeu) ; consigne du bas en gris discret.
+local function skinAutoComplete()
+    local box = _G.AutoCompleteBox
+    if not box or box.cuiSkinned or forbidden(box) then return end
+    box.cuiSkinned = true
+    if box.NineSlice then vanish(box.NineSlice) end
+    if box.SetBackdrop then pcall(box.SetBackdrop, box, nil) end
+    addBox(box)
+    local normal, over
+    for i = 1, (_G.AUTOCOMPLETE_MAX_BUTTONS or 5) do
+        local b = _G["AutoCompleteButton" .. i]
+        if b then
+            if not normal then
+                local base = b.GetNormalFontObject and b:GetNormalFontObject()
+                normal = _G.CreateFont("CoeurUIFontAutoNom")
+                over = _G.CreateFont("CoeurUIFontAutoNomSurvol")
+                if base then
+                    normal:CopyFontObject(base)
+                    over:CopyFontObject(base)
+                end
+                local c, w = C.texteSecondaire, C.texte
+                normal:SetTextColor(c[1], c[2], c[3])
+                over:SetTextColor(w[1], w[2], w[3])
+            end
+            b:SetNormalFontObject(normal)
+            b:SetHighlightFontObject(over)
+            -- Le jeu remet sa couleur (or) au nom à chaque mise à jour : repeint juste après lui ;
+            -- blanc pour le nom survolé ou choisi au clavier (surbrillance tenue), gris clair sinon.
+            local function paint()
+                local fs = b.GetFontString and b:GetFontString()
+                if not fs then return end
+                -- Couleur écrite dans le texte par le jeu (|cff... ou |cn...: ... |r) : retirée.
+                local text = fs:GetText()
+                if type(text) == "string" and not issecret(text) and text:find("|c", 1, true) then
+                    text = text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|cn[^:]*:", ""):gsub("|r", "")
+                    fs:SetText(text)
+                end
+                local c = (b.cuiOver or b.cuiLocked) and C.texte or C.texteSecondaire
+                fs:SetTextColor(c[1], c[2], c[3])
+            end
+            _G.hooksecurefunc(b, "SetText", paint)
+            _G.hooksecurefunc(b, "LockHighlight", function() b.cuiLocked = true paint() end)
+            _G.hooksecurefunc(b, "UnlockHighlight", function() b.cuiLocked = false paint() end)
+            b:HookScript("OnEnter", function() b.cuiOver = true paint() end)
+            b:HookScript("OnLeave", function() b.cuiOver = false paint() end)
+            b:HookScript("OnShow", paint)
+            local hl = b.GetHighlightTexture and b:GetHighlightTexture()
+            if hl then hl:SetColorTexture(1, 1, 1, 0.06) end
+        end
+    end
+    local hint = _G.AutoCompleteInstructions
+    if hint and hint.SetTextColor then
+        local c = C.texteDiscret
+        hint:SetTextColor(c[1], c[2], c[3])
+    end
+end
+
 local hooked = false
 local menuDriver -- habille les menus ouverts à chaque image
 
@@ -380,6 +439,7 @@ function M:OnEnable()
         skinTooltip(_G[name])
     end
     skinStatusBar()
+    CUI:SafeCall(CUI:Tr("IM_NOM"), skinAutoComplete)
     applyTooltipFonts()
     hookIds()
     setupAnchor()
