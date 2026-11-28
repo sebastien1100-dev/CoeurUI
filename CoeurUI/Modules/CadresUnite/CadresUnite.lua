@@ -1071,6 +1071,7 @@ function M:OnEnable()
     CUI:AfterCombat(build) -- cadres protégés : jamais créés en combat
     if M.groupe then CUI:SafeCall(CUI:Tr("CU_GROUPE"), M.groupe.Enable) end -- Groupe.lua
     if M.boss then CUI:SafeCall(CUI:Tr("CU_BOSS"), M.boss.Enable) end -- Boss.lua
+    if M.combo then CUI:SafeCall(CUI:Tr("CU_COMBO"), M.combo.Enable) end -- Combo.lua
 
     self:On("PLAYER_ENTERING_WORLD", function()
         updateAll()
@@ -1123,6 +1124,7 @@ function M:OnSettingChanged()
     applyAllCasts() -- cadres simples : tout de suite, même en combat
     if M.groupe then M.groupe.Apply() end
     if M.boss then M.boss.Apply() end
+    if M.combo then M.combo.Apply() end
 end
 
 -- Police de CœurUI changée (page « Général »).
@@ -1131,4 +1133,5 @@ function M:OnFontChanged()
     applyAllCasts()
     if M.groupe then M.groupe.Apply() end
     if M.boss then M.boss.Apply() end
+    if M.combo then M.combo.Apply() end
 end

@@ -1,5 +1,13 @@
 # Sacs et banque : tests en jeu
 
+
+## 0.73.0 · objets de quête
+
+1. Un objet de quête dans le sac : case au liseré jaune (même s'il est vert ou bleu). Un objet qui commence une
+   quête (« Cet objet permet de commencer une quête ») : liseré jaune et pastille jaune « ! » en haut à gauche ;
+   la quête prise, la pastille disparaît, le liseré reste tant que l'objet sert à la quête.
+2. Banque : même repère. Réglage « Repère des objets de quête » coupé : plus de liseré jaune ni de pastille.
+
 ## 0.65.1 · utiliser un objet
 
 1. Clic droit sur un parchemin, une potion, de la nourriture : l'objet est utilisé, aucune erreur

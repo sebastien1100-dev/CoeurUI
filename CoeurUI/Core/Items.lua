@@ -198,3 +198,10 @@ function CUI:UnitFullName(unit)
     end
     return name
 end
+
+-- Objet de quête dans une case : isQuestItem (sert à une quête), questID (l'objet commence cette quête),
+-- isActive (quête déjà prise). Table du jeu ou nil.
+function CUI:BagQuestInfo(bag, slot)
+    local CC = container()
+    return CC and CC.GetContainerItemQuestInfo and CC.GetContainerItemQuestInfo(bag, slot) or nil
+end

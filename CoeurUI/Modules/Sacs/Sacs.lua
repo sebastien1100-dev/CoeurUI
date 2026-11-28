@@ -35,7 +35,7 @@ local M = CUI:RegisterModule({
     needsReload = true,
     defaults = {
         categories = true, aPart = true, parRangee = 10, taille = 34, espacement = 4,
-        ilvl = true, qualite = true, nouveaux = true,
+        ilvl = true, qualite = true, nouveaux = true, quetes = true,
         emplacements = true, -- emplacements de sac en bas (bouton de la barre de titre)
         emplacementsBanque = true, -- même chose, dans la banque
         categoriesBanque = true,   -- banque par catégories (indépendant des sacs)
@@ -55,6 +55,7 @@ local M = CUI:RegisterModule({
         { type = "toggle", key = "ilvl", label = "SAC_ILVL" },
         { type = "toggle", key = "qualite", label = "SAC_QUALITE" },
         { type = "toggle", key = "nouveaux", label = "SAC_NOUVEAUX" },
+        { type = "toggle", key = "quetes", label = "SAC_QUETES_REPERE" },
         { type = "section", text = "SAC_CAT_CAMELOTE" },
         { type = "dropdown", key = "vente", label = "SAC_VENTE", options = {
             { value = "bouton", text = "SAC_VENTE_BOUTON" },
@@ -97,6 +98,8 @@ local CATEGORY_TITLES = {
 -- 7 artisanat, 8 amélioration, 12 quête.
 local CLASS_CATEGORY = { [0] = "consommables", [2] = "equipement", [4] = "equipement", [3] = "composants",
                          [5] = "composants", [7] = "composants", [8] = "composants", [12] = "quetes" }
+
+local JAUNE_QUETE = { 0.890, 0.773, 0.290 } -- #E3C54A, jaune des quêtes (comme les plaques de nom)
 
 local function categoryOf(info)
     if not info then return "libres" end
@@ -217,6 +220,21 @@ local function skinButton(b)
     b.cuiNew:SetSize(8, 8)
     b.cuiNew:SetPoint("CENTER", b, "TOPRIGHT", -2, -2)
     b.cuiNew:Hide()
+    -- Objet qui commence une quête : pastille jaune au « ! » sombre (comme les plaques de nom), en haut à gauche.
+    b.cuiQuest = _G.CreateFrame("Frame", nil, b)
+    b.cuiQuest:SetSize(14, 14)
+    b.cuiQuest:SetPoint("CENTER", b, "TOPLEFT", 3, -3)
+    b.cuiQuest:SetFrameLevel(b:GetFrameLevel() + 3)
+    local disc = b.cuiQuest:CreateTexture(nil, "OVERLAY")
+    disc:SetTexture(CUI.MEDIA .. "Cercle")
+    disc:SetAllPoints()
+    disc:SetVertexColor(JAUNE_QUETE[1], JAUNE_QUETE[2], JAUNE_QUETE[3], 1)
+    local mark = b.cuiQuest:CreateFontString(nil, "OVERLAY")
+    mark:SetFont(CUI:GetFont(), 10, "")
+    mark:SetPoint("CENTER", 0, 0)
+    mark:SetTextColor(0.063, 0.071, 0.094)
+    mark:SetText("!")
+    b.cuiQuest:Hide()
     if b.Count then
         b.Count:ClearAllPoints()
         b.Count:SetPoint("BOTTOMRIGHT", -2, 2)
@@ -279,6 +297,15 @@ local function updateButton(b, info)
     if s.qualite and info and info.quality and info.quality >= 2 then
         color = CUI:ItemQualityColor(info.quality) or C.lisereSombre
     end
+    -- Objet de quête : liseré jaune (à la place de la qualité) ; objet qui commence une quête (pas encore
+    -- prise) : pastille « ! » en plus (maquette « repère des objets de quête », façon B).
+    local starts = false
+    if s.quetes and info then
+        local q = CUI:BagQuestInfo(b.cuiBag, b.cuiSlot)
+        if q and (q.isQuestItem or q.questID) then color = JAUNE_QUETE end
+        starts = q and q.questID and not q.isActive or false
+    end
+    b.cuiQuest:SetShown(starts and true or false)
     b.cuiPanel.border:SetColor(color)
     -- Niveau d'objet : équipement seulement.
     local ilvl

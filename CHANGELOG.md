@@ -2,6 +2,21 @@
 
 La plus récente en premier. Phrases courtes, du point de vue du joueur.
 
+## 0.74.0 · 28/11/2026
+
+- Cadres d'unité : points de combo du voleur (et du druide en forme de félin), qui n'apparaissaient plus
+  depuis que les cadres du jeu sont cachés (maquette « points de combo du voleur », façon C). Une barre à part
+  sous le personnage, placée au cadenas : une case par point, rouge cœur quand il est gagné ; au maximum,
+  toutes s'éclairent ; « 3 / 5 » dessous. Nouvelle page « Points de combo » : afficher, nombre sous la barre,
+  cacher hors combat ; segments : largeur d'un segment, hauteur, espacement (la barre suit).
+- Redémarrer le jeu (nouveau fichier).
+
+## 0.73.0 · 28/11/2026
+
+- Sacs et banque : repère des objets de quête (maquette « repère des objets de quête », façon B) : liseré
+  jaune autour de la case ; objet qui commence une quête pas encore prise : pastille jaune au « ! » en plus,
+  en haut à gauche. Nouveau réglage « Repère des objets de quête » (actif par défaut).
+
 ## 0.72.0 · 28/11/2026
 
 - Skin Blizzard : le courrier au style « Givre » (maquette « 7 · Courrier »), avec son interrupteur. Cadres

@@ -192,3 +192,16 @@ cadres du jeu et dessine les siens). EllesmereUI sera retiré quand les modules 
 5. Cadres d'unité › Général › texture : « Striée (CœurUI) » choisie ; passer à « Lisse » : barres lisses sans
    stries ; revenir à « Striée » : les stries reviennent.
 6. Soins à venir (vert clair) : toujours au bout de la vie, stries comprises.
+
+## 0.74.0 · points de combo
+
+1. **Redémarrer le jeu** (nouveau fichier). Aucune erreur Lua. `/cui version` : « 0.74.0 ». Page « Points de
+   combo » dans « Cadres d'unité ».
+2. Voleur : barre de 5 cases (ou plus avec un talent) sous le personnage ; frapper une cible : une case rouge
+   par point gagné, « 2 / 5 »... ; au maximum, toutes plus claires ; finisseur : les cases se vident.
+3. Cadenas ouvert : cadre « Points de combo », exemple 3 / 5 ; le déplacer ; cadenas fermé : la barre garde sa
+   place.
+4. Réglages : largeur d'un segment, hauteur, espacement, nombre sous la barre : la barre suit tout de suite.
+5. « Cacher hors combat » : hors combat sans point, la barre part ; en combat, elle revient.
+6. Druide : seulement en forme de félin. Autres classes : jamais de barre.
+7. Combat : aucune erreur ; couper « Barre des points de combo » : la barre part.
