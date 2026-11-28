@@ -472,7 +472,11 @@ local function professionIcons()
     local map = {}
     for icon, name in pairs(GAME_ICONS) do map[icon] = name end
     if not _G.GetProfessions or not _G.GetProfessionInfo then return map end
-    for _, index in ipairs({ _G.GetProfessions() }) do
+    -- Liste à trous (métier absent : nil) : parcourue par places, pas par ipairs, qui s'arrêtait au premier
+    -- métier manquant (sans premier métier principal, les autres n'étaient pas lus).
+    local list = { _G.GetProfessions() }
+    for k = 1, 6 do
+        local index = list[k]
         if index then
             local _, icon, _, _, _, _, skillLine = _G.GetProfessionInfo(index)
             if icon ~= nil and skillLine ~= nil and not issecret(icon) and not issecret(skillLine) then

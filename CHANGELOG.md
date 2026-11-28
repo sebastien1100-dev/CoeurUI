@@ -2,6 +2,12 @@
 
 La plus récente en premier. Phrases courtes, du point de vue du joueur.
 
+## 0.77.5 · 28/11/2026
+
+- Métiers : sans premier métier principal (un seul métier appris, ou seulement les métiers secondaires), les
+  onglets des métiers suivants pouvaient garder l'icône du jeu au lieu de notre icône au trait ; toute la
+  liste des métiers est maintenant lue.
+
 ## 0.77.4 · 28/11/2026
 
 - Sorts et talents : ouvrir la fenêtre pour la première fois en combat faisait apparaître une erreur
