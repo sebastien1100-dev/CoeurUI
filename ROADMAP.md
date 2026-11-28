@@ -183,6 +183,10 @@ CœurUI ne dépend de rien chez EllesmereUI, qui n'est pas installé sur le PC d
 ## Avant la première publication
 
 - ~~Retirer le module « Essai » (sert seulement à tester le noyau).~~ Fait (0.8.0).
+- Pas de Release GitHub avant (décidé le 28/11/2026), au minimum :
+  - toute l'interface habillée (Skin Blizzard terminé : dialogues des PNJ, fenêtres de confirmation, butin,
+    marchand, formateur, hôtel des ventes, échange, social...) ;
+  - les effets de la cible en place sur son cadre (voir « Effets sur les cadres d'unité » dans « Plus tard »).
 
 ## Plus tard
 
