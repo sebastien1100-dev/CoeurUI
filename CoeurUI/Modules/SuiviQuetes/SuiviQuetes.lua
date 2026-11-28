@@ -696,9 +696,10 @@ local function layout()
         row.dist:SetPoint("TOPRIGHT", row, "TOPRIGHT", -itemRoom, -1)
         row.dist:SetText(s.distance and distanceText(q.id) or "")
         row.dist:SetShown(s.distance)
-        -- Quête suivie sur la carte : fond plus clair, anneau blanc.
+        -- Quête suivie sur la carte : anneau blanc autour de la pastille, sans fond plus clair (choix du joueur,
+        -- 28/11/2026).
         local isTracked = tracked ~= nil and tracked == q.id
-        row.trackBg:SetShown(isTracked)
+        row.trackBg:SetShown(false)
         row.ring:SetShown(isTracked)
         row.title:SetWidth(width - INDENT - itemRoom - distRoom)
         local level = known(q.level) and q.level > 0 and ("[" .. q.level .. "] ") or ""

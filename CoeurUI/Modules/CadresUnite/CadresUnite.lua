@@ -722,6 +722,32 @@ local function paintProtect(b, notInterruptible)
     f.name:SetPoint("LEFT", f.bar, "LEFT", lock and ((b.fontSize or 11) + 8) or 6, 0)
 end
 
+-- Fabrication d'un métier (demandé le 28/11/2026) : l'icône du métier à la place de celle de la recette.
+-- Métier de la recette (métier parent : Ingénierie, pas « Ingénierie de Kalimdor »), sinon celui de la fenêtre
+-- des métiers ouverte ; son icône dans la liste des métiers du personnage. nil : on garde l'icône du jeu.
+local function professionIcon(spellID)
+    local TS = _G.C_TradeSkillUI
+    local line
+    if TS and TS.GetTradeSkillLineForRecipe and known(spellID) then
+        local ok, id, _, parent = pcall(TS.GetTradeSkillLineForRecipe, spellID)
+        if ok then line = (known(parent) and parent) or (known(id) and id) or nil end
+    end
+    if not line and TS and TS.GetBaseProfessionInfo then
+        local ok, info = pcall(TS.GetBaseProfessionInfo)
+        if ok and type(info) == "table" and known(info.professionID) then line = info.professionID end
+    end
+    if not line or not _G.GetProfessions or not _G.GetProfessionInfo then return nil end
+    local list = { _G.GetProfessions() } -- liste à trous (métier absent : nil) : parcourue par places
+    for k = 1, 6 do
+        local index = list[k]
+        if index then
+            local _, icon, _, _, _, _, skillLine = _G.GetProfessionInfo(index)
+            if known(skillLine) and skillLine == line and known(icon) then return icon end
+        end
+    end
+    return nil
+end
+
 -- Une incantation (ou canalisation) commence ou change : tout est relu au jeu.
 local function startCast(b, channel)
     local f, unit = b.frame, b.unit
@@ -730,8 +756,9 @@ local function startCast(b, channel)
         local n, _, tex, s, e, _, ni, id = _G.UnitChannelInfo(unit)
         name, texture, startMS, endMS, notInterruptible, spellID = n, tex, s, e, ni, id
     else
-        local n, _, tex, s, e, _, cid, ni, id = _G.UnitCastingInfo(unit)
+        local n, _, tex, s, e, trade, cid, ni, id = _G.UnitCastingInfo(unit)
         name, texture, startMS, endMS, castID, notInterruptible, spellID = n, tex, s, e, cid, ni, id
+        if known(trade) and trade then texture = professionIcon(id) or texture end
     end
     if name == nil then return end
     stopTimer(b)

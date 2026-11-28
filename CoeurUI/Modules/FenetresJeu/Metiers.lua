@@ -3,7 +3,7 @@
 --   - cadre de CœurUI, page rappelée à gauche du titre, croix au trait, déplaçable ; onglets de côté en cases
 --     (vue d'ensemble : notre marteau au trait ; chaque métier : son icône du jeu) ;
 --   - recettes : barre de compétence striée bleue dans une case ; recherche, « Filtrer » de CœurUI ; sections
---     repliables ; recette : pastille de la couleur de difficulté du jeu, nom gris clair, nombre faisable ;
+--     repliables ; recette : nom de la couleur de difficulté du jeu (choix du 28/11/2026), nombre faisable ;
 --     choisie ou survolée : bande plus claire ;
 --   - détail : case ardoise (illustration du métier très estompée), icône en case, nom en gras, textes gris,
 --     composants en cases d'objet, case à cocher et boutons de CœurUI, compteur en petites cases ;
@@ -16,6 +16,7 @@ local M = CUI:GetModule("FenetresJeu")
 if not M then return end
 
 local issecret = _G.issecretvalue or function() return false end
+local function known(v) return v ~= nil and not issecret(v) end
 local WHITE = "Interface\\Buttons\\WHITE8x8"
 local PAGE_FILL = { 0.082, 0.094, 0.122, 1 } -- #15181F
 local BLEU = { 0.29, 0.47, 0.72 }             -- #4A78B8 : barres de compétence
@@ -84,8 +85,31 @@ end
 
 -- Liste des recettes ----------------------------------------------------------------------------------------
 
+-- Difficulté d'une recette (points de compétence qu'elle donne), lue dans les données de la ligne : couleur du
+-- jeu (TradeSkillTypeColor : orange, jaune, vert, gris), sinon les mêmes valeurs écrites ici. nil : inconnue.
+local DIFF_KEYS = { [0] = "optimal", [1] = "medium", [2] = "easy", [3] = "trivial" }
+local DIFF_DEFAUT = {
+    optimal = { 1, 0.5, 0.25 }, medium = { 1, 1, 0 }, easy = { 0.25, 0.75, 0.25 }, trivial = { 0.5, 0.5, 0.5 },
+}
+local function recipeDifficulty(row)
+    local ok, node = pcall(function() return row.GetElementData and row:GetElementData() end)
+    if not ok or type(node) ~= "table" then return nil end
+    local data = node.GetData and node:GetData() or node
+    local info = type(data) == "table" and data.recipeInfo
+    if type(info) ~= "table" then return nil end
+    local key = info.relativeDifficulty
+    if known(key) and DIFF_KEYS[key] then key = DIFF_KEYS[key] end
+    if not (known(key) and DIFF_DEFAUT[key]) then
+        key = info.difficulty
+        if not (known(key) and DIFF_DEFAUT[key]) then return nil end
+    end
+    local game = _G.TradeSkillTypeColor and _G.TradeSkillTypeColor[key]
+    if type(game) == "table" and type(game.r) == "number" then return { game.r, game.g, game.b } end
+    return DIFF_DEFAUT[key]
+end
+
 -- Recette (Label coloré par le jeu selon la difficulté, Count, SkillUps, SelectedOverlay, HighlightOverlay) :
--- pastille de la couleur de difficulté, nom gris clair (blanc choisi ou survolé), bande plus claire.
+-- nom de la couleur de difficulté (gris clair si inconnue), bande plus claire choisie ou survolée.
 local function skinRecipe(row)
     if row.cuiRecipe then if row.cuiPaint then row.cuiPaint() end return end
     row.cuiRecipe = true
@@ -99,13 +123,9 @@ local function skinRecipe(row)
         row.HighlightOverlay:SetDrawLayer("BACKGROUND", 1)
     end
     if row.SkillUps and row.SkillUps.Icon then CUI:SkinHide(row.SkillUps.Icon) end
-    local dot = row:CreateTexture(nil, "OVERLAY")
-    dot:SetTexture(CUI.MEDIA .. "Cercle")
-    dot:SetSize(7, 7)
-    dot:SetPoint("LEFT", row, "LEFT", 6, 0)
     if label then
         label:ClearAllPoints()
-        label:SetPoint("LEFT", row, "LEFT", 18, 0)
+        label:SetPoint("LEFT", row, "LEFT", 8, 0)
         label:SetPoint("RIGHT", row, "RIGHT", -34, 0)
         label:SetJustifyH("LEFT")
     end
@@ -116,13 +136,16 @@ local function skinRecipe(row)
         busy = true
         -- Couleur de difficulté que le jeu vient de poser sur le nom : passée à la pastille.
         local r, g, b = label:GetTextColor()
-        if type(r) == "number" and not issecret(r) and not (r == C.texte[1] or r == C.texteSecondaire[1]) then
+        local diff = recipeDifficulty(row)
+        if diff then
+            row.cuiDiff = diff
+        elseif type(r) == "number" and not issecret(r) and not (row.cuiDiff and r == row.cuiDiff[1])
+            and not (r == C.texte[1] or r == C.texteSecondaire[1]) then
             row.cuiDiff = { r, g, b }
         end
-        local d = row.cuiDiff or C.texteDiscret
-        dot:SetVertexColor(d[1], d[2], d[3], 1)
-        local on = row.cuiOver or (row.SelectedOverlay and row.SelectedOverlay:IsShown())
-        local c = on and C.texte or C.texteSecondaire
+        -- Nom de la couleur de difficulté (choix du joueur, 28/11/2026, à la place d'une pastille) ; choisi
+        -- ou survolé : la bande plus claire derrière suffit.
+        local c = row.cuiDiff or C.texteSecondaire
         label:SetTextColor(c[1], c[2], c[3])
         busy = false
     end
@@ -134,6 +157,8 @@ local function skinRecipe(row)
     end
     row:HookScript("OnEnter", function() row.cuiOver = true paint() end)
     row:HookScript("OnLeave", function() row.cuiOver = false paint() end)
+    -- Ligne réutilisée pour une autre recette : repeinte (la pastille suit la nouvelle recette).
+    if type(row.Init) == "function" then _G.hooksecurefunc(row, "Init", paint) end
     row.cuiPaint = paint
     paint()
 end

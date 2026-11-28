@@ -205,3 +205,10 @@ cadres du jeu et dessine les siens). EllesmereUI sera retiré quand les modules 
 5. « Cacher hors combat » : hors combat sans point, la barre part ; en combat, elle revient.
 6. Druide : seulement en forme de félin. Autres classes : jamais de barre.
 7. Combat : aucune erreur ; couper « Barre des points de combo » : la barre part.
+
+## 0.77.0 · icône du métier pendant une fabrication
+
+1. /reload. Aucune erreur Lua.
+2. Fabriquer un objet (ingénierie, couture...) : la barre d'incantation montre l'icône du métier ; plusieurs
+   fabrications d'affilée : l'icône reste celle du métier.
+3. Sort ordinaire (soin, attaque) : son icône habituelle.

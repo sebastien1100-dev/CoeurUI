@@ -2,6 +2,28 @@
 
 La plus récente en premier. Phrases courtes, du point de vue du joueur.
 
+## 0.77.3 · 28/11/2026
+
+- Carte du monde : la fermer en combat pouvait faire apparaître une erreur « CoeurUI a tenté d'appeler la
+  fonction protégée SetPassThroughButtons » ; la cause (la carte déplacée par CœurUI) est retirée : la carte
+  n'est plus déplaçable et revient à la place que lui donne le jeu.
+
+## 0.77.2 · 28/11/2026
+
+- Suivi des quêtes : la quête suivie sur la carte n'a plus de fond plus clair ; seul l'anneau blanc autour
+  de sa pastille la signale.
+
+## 0.77.1 · 28/11/2026
+
+- Métiers : les recettes ne montraient plus la couleur des points qu'elles donnent ; le nom de chaque recette
+  est maintenant de cette couleur (orange, jaune, vert, gris), lue dans la recette elle-même ; plus de
+  pastille devant le nom.
+
+## 0.77.0 · 28/11/2026
+
+- Cadres d'unité : pendant une fabrication (métier), la barre d'incantation montre l'icône du métier
+  (ingénierie, couture...) à la place de celle de la recette.
+
 ## 0.76.0 · 28/11/2026
 
 - Infobulles et menus : la liste des noms proposés pendant la frappe (destinataire d'un courrier,

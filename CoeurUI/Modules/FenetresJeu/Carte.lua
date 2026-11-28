@@ -1,8 +1,8 @@
 -- Fenêtres du jeu · Carte et journal des quêtes (maquette « 5 · Carte et journal des quêtes » validée le
 -- 28/11/2026) : la fenêtre « Carte & journal des quêtes » du jeu (WorldMapFrame et QuestMapFrame), même
 -- disposition :
---   - cadre de CœurUI sans médaillon ni métal, titre blanc, agrandir / réduire et croix au trait ; déplaçable
---     par l'en-tête quand elle n'est pas agrandie ;
+--   - cadre de CœurUI sans médaillon ni métal, titre blanc, agrandir / réduire et croix au trait ; plus
+--     déplaçable depuis 0.77.3 (voir skinFrame) ;
 --   - carte : dessin et points du jeu gardés ; fil d'Ariane plat (case sombre, chevrons) ; filtre et repère au
 --     trait en cases (pastille rouge cœur quand un filtre est posé) ; bouton qui replie le journal au chevron ;
 --   - journal : case ardoise, recherche, compteur et réglages de CœurUI ; zones en petites capitales avec
@@ -672,10 +672,9 @@ local function skinFrame(f)
             if r ~= C.texte[1] then fs:SetTextColor(C.texte[1], C.texte[2], C.texte[3]) end
         end)
     end
-    if type(M.db.positions) ~= "table" then M.db.positions = {} end
-    CUI:SkinMovable(f, M.db.positions, "carte", 22, function()
-        return not (f.IsMaximized and f:IsMaximized())
-    end)
+    -- Plus déplaçable (0.77.3) : la placer nous-mêmes marquait sa position comme venue d'un addon ; en
+    -- combat, le jeu refusait alors de recréer les points de quête à la fermeture (ADDON_ACTION_BLOCKED,
+    -- SetPassThroughButtons). La carte reste à la place que lui donne le jeu.
     skinNavBar(f.NavBar)
     skinOverlays(f)
     skinQuestLog(_G.QuestMapFrame)
