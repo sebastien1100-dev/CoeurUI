@@ -205,3 +205,25 @@ function CUI:BagQuestInfo(bag, slot)
     local CC = container()
     return CC and CC.GetContainerItemQuestInfo and CC.GetContainerItemQuestInfo(bag, slot) or nil
 end
+
+-- Points de combo du joueur : points, maximum ; nil si sa classe n'en a pas en ce moment (voleur ; druide
+-- seulement en forme de félin, ressource « énergie »). Sur le joueur (client moderne), sinon sur la cible
+-- (ancienne règle). Les points peuvent être une valeur « secrète » : à passer tels quels à une barre.
+function CUI:ComboPoints()
+    local issecret = _G.issecretvalue or function() return false end
+    local PT = _G.Enum and _G.Enum.PowerType
+    local _, classFile = _G.UnitClass("player")
+    if classFile == "DRUID" then
+        local ptype = _G.UnitPowerType("player")
+        if issecret(ptype) or ptype ~= ((PT and PT.Energy) or 3) then return nil end
+    elseif classFile ~= "ROGUE" then
+        return nil
+    end
+    local combo = (PT and PT.ComboPoints) or 4
+    local max = _G.UnitPowerMax and _G.UnitPowerMax("player", combo)
+    if max ~= nil and not issecret(max) and max > 0 then
+        return _G.UnitPower("player", combo), math.min(max, 10)
+    end
+    if _G.GetComboPoints then return _G.GetComboPoints("player", "target"), 5 end
+    return 0, 5
+end

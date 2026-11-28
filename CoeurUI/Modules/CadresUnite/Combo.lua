@@ -48,8 +48,6 @@ M.subs[#M.subs + 1] = {
 local CO = {}       -- propriétaire de nos inscriptions aux évènements
 M.combo = CO
 
-local COMBO = (_G.Enum and _G.Enum.PowerType and _G.Enum.PowerType.ComboPoints) or 4
-local ENERGIE = (_G.Enum and _G.Enum.PowerType and _G.Enum.PowerType.Energy) or 3
 local MAX_CASES = 10
 local EXEMPLE = 3
 
@@ -58,29 +56,6 @@ local inCombat = false
 local laidOut -- nombre de cases dessinées (nil : à redessiner)
 
 local function db() return M.db.combo end
-
--- La classe a-t-elle des points de combo en ce moment ?
-local function usesCombo()
-    local _, classFile = _G.UnitClass("player")
-    if classFile == "ROGUE" then return true end
-    if classFile == "DRUID" then
-        local ptype = _G.UnitPowerType("player")
-        return known(ptype) and ptype == ENERGIE
-    end
-    return false
-end
-
--- Points et maximum : sur le joueur (client moderne), sinon sur la cible (ancienne règle).
-local function readPoints()
-    local max = _G.UnitPowerMax and _G.UnitPowerMax("player", COMBO)
-    if known(max) and max and max > 0 then
-        return _G.UnitPower("player", COMBO), math.min(max, MAX_CASES)
-    end
-    if _G.GetComboPoints then
-        return _G.GetComboPoints("player", "target"), 5
-    end
-    return 0, 5
-end
 
 local function createCase(parent)
     local c = _G.CreateFrame("Frame", nil, parent)
@@ -143,11 +118,12 @@ function CO.Update()
     local points, max
     if example then
         points, max = EXEMPLE, 5
-    elseif usesCombo() then
-        points, max = readPoints()
     else
-        frame:Hide()
-        return
+        points, max = CUI:ComboPoints() -- noyau (Core/Items.lua)
+        if not max then
+            frame:Hide()
+            return
+        end
     end
     if laidOut ~= max then
         layout(max)

@@ -469,7 +469,11 @@ function CUI:SkinItemSlot(b)
     -- Icône : certains boutons en portent deux (« icon » vide et « Icon » qui montre l'objet, composants des
     -- métiers) : celle qui a une image, sinon la première trouvée.
     local icon
-    for _, cand in ipairs({ b.Icon, b.icon, name and _G[name .. "IconTexture"] or nil, name and _G[name .. "Icon"] or nil }) do
+    -- Liste à trous (un nom absent vaut nil) : parcourue par son nombre de places, pas par ipairs, qui
+    -- s'arrêtait au premier trou (cases de la fiche sans « Icon » : aucune icône trouvée).
+    local cands = { b.Icon, b.icon, name and _G[name .. "IconTexture"] or nil, name and _G[name .. "Icon"] or nil }
+    for k = 1, 4 do
+        local cand = cands[k]
         if cand and cand.GetObjectType and cand:GetObjectType() == "Texture" then
             local tex = cand:GetTexture()
             if tex ~= nil and (issecret(tex) or tex ~= "") then icon = cand break end

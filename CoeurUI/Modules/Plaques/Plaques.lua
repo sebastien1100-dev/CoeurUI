@@ -77,7 +77,7 @@ local M = CUI:RegisterModule({
             largeur = 150, hauteur = 10, cible = 125, niveau = true, pourcentage = true, tailleNom = 12,
             quetes = true, nomJaune = true, reste = true, couleurQuete = "jaune", tailleAvancement = 9, menace = true, role = "auto",
             effets = true, tailleEffets = 18, nombreEffets = 6,
-            incantation = true, hauteurInc = 8,
+            incantation = true, hauteurInc = 8, combo = true,
         },
     },
     subs = {
@@ -109,6 +109,8 @@ local M = CUI:RegisterModule({
             { type = "toggle", key = "incantation", label = "PN_INC_AFFICHER" },
             { type = "slider", key = "hauteurInc", label = "PN_INC_HAUTEUR", min = 4, max = 16, step = 1, format = "%d",
               enabledIf = function(read) return read("incantation") end },
+            { type = "section", text = "PN_COMBO" },
+            { type = "toggle", key = "combo", label = "PN_COMBO_AFFICHER", description = "PN_COMBO_NOTE" },
             { type = "section", text = "PN_EFFETS" },
             { type = "toggle", key = "effets", label = "PN_EFFETS_AFFICHER" },
             { type = "slider", key = "tailleEffets", label = "PN_EFFETS_TAILLE", min = 12, max = 32, step = 1, format = "%d",
@@ -282,6 +284,8 @@ local function setBarShown(p, shown)
     p.panel:SetShown(shown)
 end
 
+local COMBO_POINT, COMBO_ESPACE, COMBO_ECART = 8, 5, 5
+
 local function createPlate(base)
     local p = _G.CreateFrame("Frame", nil, base)
     p:SetPoint("CENTER", base, "CENTER", 0, 0)
@@ -330,6 +334,13 @@ local function createPlate(base)
     p.cast.time:SetJustifyH("RIGHT")
     p.cast.time:SetTextColor(C.texteSecondaire[1], C.texteSecondaire[2], C.texteSecondaire[3])
     p.cast:Hide()
+    -- Points de combo (cible seulement) : petits points ronds centrés sous la vie (maquette « points de combo
+    -- sous la cible », façon A, 28/11/2026) ; créés à la demande.
+    p.combo = _G.CreateFrame("Frame", nil, p)
+    p.combo:SetPoint("TOP", p, "BOTTOM", 0, -COMBO_ECART)
+    p.combo:SetHeight(COMBO_POINT)
+    p.combo.dots = {}
+    p.combo:Hide()
     -- Marqueur de raid (crâne, croix...) : à droite de la barre.
     p.raid = p:CreateTexture(nil, "OVERLAY")
     p.raid:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcons")
@@ -369,8 +380,10 @@ local function layoutPlate(p)
     -- Incantation : collée sous la vie, textes dessous.
     local small = math.max(7, s.tailleNom - 3)
     p.cast:ClearAllPoints()
-    p.cast:SetPoint("TOPLEFT", p, "BOTTOMLEFT", 0, -2)
-    p.cast:SetPoint("TOPRIGHT", p, "BOTTOMRIGHT", 0, -2)
+    local below = p.combo:IsShown() and -(COMBO_ECART + COMBO_POINT + 3) or -2 -- sous les points de combo
+    p.cast:SetPoint("TOPLEFT", p, "BOTTOMLEFT", 0, below)
+    p.cast:SetPoint("TOPRIGHT", p, "BOTTOMRIGHT", 0, below)
+    p.cast.comboShown = p.combo:IsShown()
     p.cast:SetHeight(s.hauteurInc)
     p.cast.lock:SetSize(small, small)
     p.cast.lock:ClearAllPoints()
@@ -467,10 +480,46 @@ local function updateRaidMark(p)
     end
 end
 
+-- Points de combo sous la plaque de la cible ennemie (noyau : CUI:ComboPoints) ; points vides visibles,
+-- pleins rouge cœur, tous plus clairs au maximum. La barre d'incantation passe dessous.
+local function updateCombo(p)
+    local points, max
+    if not p.friend and M.db.ennemis.combo then
+        local isTarget = _G.UnitIsUnit(p.unit, "target")
+        if known(isTarget) and isTarget then points, max = CUI:ComboPoints() end
+    end
+    local shown = max and known(points) or false
+    local combo = p.combo
+    if shown then
+        local color = points >= max and C.erreur or C.coeur
+        for i = 1, math.max(max, #combo.dots) do
+            local d = combo.dots[i]
+            if i <= max then
+                if not d then
+                    d = _G.CreateFrame("Frame", nil, combo)
+                    d:SetSize(COMBO_POINT, COMBO_POINT)
+                    d.panel = CUI:CreatePanel(d, { radius = COMBO_POINT / 2, fill = C.case, shadow = false })
+                    combo.dots[i] = d
+                end
+                d:ClearAllPoints()
+                d:SetPoint("LEFT", combo, "LEFT", (i - 1) * (COMBO_POINT + COMBO_ESPACE), 0)
+                d.panel:SetFillColor(i <= points and color or C.case)
+                d:Show()
+            elseif d then
+                d:Hide()
+            end
+        end
+        combo:SetWidth(max * COMBO_POINT + (max - 1) * COMBO_ESPACE)
+    end
+    combo:SetShown(shown)
+    if not p.friend and p.cast.comboShown ~= shown then layoutPlate(p) end
+end
+
 local function updateTarget(p)
     local isTarget = _G.UnitIsUnit(p.unit, "target")
     local big = not p.friend and known(isTarget) and isTarget
     p:SetScale(big and M.db.ennemis.cible / 100 or 1)
+    updateCombo(p)
 end
 
 -- Plaque amie : le nom (vert pour un PNJ, couleur de classe pour un joueur), barre si blessé.
@@ -935,6 +984,14 @@ function M:OnEnable()
     self:On("UNIT_QUEST_LOG_CHANGED", refreshQuests)
     self:On("PLAYER_REGEN_ENABLED", refreshQuests) -- infobulles lisibles de nouveau
     self:On("PLAYER_SPECIALIZATION_CHANGED", function() forEach(updateThreat) end)
+    -- Points de combo du joueur (voleur, druide en félin) : seulement sur la plaque de la cible.
+    for _, event in ipairs({ "UNIT_POWER_UPDATE", "UNIT_MAXPOWER", "UNIT_DISPLAYPOWER" }) do
+        self:On(event, function(_, unit, ptype)
+            if unit == "player" and (ptype == nil or ptype == "COMBO_POINTS") then forEach(updateCombo) end
+        end)
+    end
+    pcall(self.On, self, "UPDATE_SHAPESHIFT_FORM", function() forEach(updateCombo) end)
+    pcall(self.On, self, "PLAYER_COMBO_POINTS", function() forEach(updateCombo) end) -- pas sur tous les clients
     rescan() -- plaques déjà là (module activé en jeu, /reload)
 end
 

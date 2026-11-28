@@ -189,10 +189,9 @@ CœurUI ne dépend de rien chez EllesmereUI, qui n'est pas installé sur le PC d
 Idées notées pendant le travail, pas encore commencées.
 
 - Points de combo du voleur (demandé le 28/11/2026) : façon C de la maquette, codée en 0.74.0
-  (Modules/CadresUnite/Combo.lua), à tester en jeu.
-- Points de combo sur les plaques de nom (demandé le 28/11/2026), module « Plaques de nom » : petits points sous
-  la plaque de la cible. Après la barre des points de combo (un module à la fois).
-
+  (Modules/CadresUnite/Combo.lua), validée en jeu.
+- Points de combo sur les plaques de nom (demandé le 28/11/2026) : façon A de la maquette, codée en 0.75.0,
+  validée en jeu.
 - Marqueurs de la minicarte (demandé le 28/11/2026) : ni le dessin des points (pas de
   Minimap:SetBlipTexture) ni celui des zones de quête ne peuvent changer sur Forever : les fonctions
   Set{Quest,Task,Arch}Blob...Texture existent mais refusent les images d'addon, en TGA comme en BLP (vert uni à

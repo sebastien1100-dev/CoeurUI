@@ -94,3 +94,13 @@
 6. Monstre de quête : barre de la couleur choisie, avancement à gauche ; pris par un autre : gris.
 7. Plaque amie blessée (barre très fine, hauteur 4) : la barre reste visible dans sa case. Hauteur réglée à 2 : pas
    de dessin cassé.
+
+## 0.75.0 · points de combo sous la cible
+
+1. /reload. Aucune erreur Lua. `/cui version` : « 0.75.0 ».
+2. Voleur : cibler un ennemi : 5 petits points ronds vides sous sa plaque ; frapper : un point rouge par point
+   gagné ; au maximum, tous plus clairs ; finisseur : ils se vident.
+3. Changer de cible : les points passent sur la nouvelle plaque, jamais sur les autres.
+4. La cible incante : la barre d'incantation est sous les points, rien ne se chevauche.
+5. Druide : seulement en forme de félin. Autres classes, plaques amies : jamais de points.
+6. Ennemis › « Points de combo sous la cible » coupé : les points partent.

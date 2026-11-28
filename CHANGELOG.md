@@ -2,6 +2,19 @@
 
 La plus récente en premier. Phrases courtes, du point de vue du joueur.
 
+## 0.75.1 · 28/11/2026
+
+- Fiche du personnage : les icônes des objets équipés avaient de nouveau les coins arrondis du jeu (la
+  copie carrée n'était pas posée) ; elles sont de nouveau carrées. Même correction pour toutes les cases
+  d'objet habillées par CœurUI.
+
+## 0.75.0 · 28/11/2026
+
+- Plaques de nom : points de combo sous la plaque de la cible (maquette « points de combo sous la cible »,
+  façon A) : petits points ronds centrés sous la barre de vie, vides visibles, pleins rouge cœur, tous plus
+  clairs au maximum ; la barre d'incantation passe dessous. Réglage « Points de combo sous la cible » dans
+  la page « Ennemis » (actif par défaut).
+
 ## 0.74.0 · 28/11/2026
 
 - Cadres d'unité : points de combo du voleur (et du druide en forme de félin), qui n'apparaissaient plus
