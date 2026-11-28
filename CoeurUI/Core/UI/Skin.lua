@@ -63,8 +63,12 @@ end
 function CUI:SkinMovable(frame, store, key, height, allowed)
     if not frame or frame.cuiMovable or type(store) ~= "table" then return end
     frame.cuiMovable = true
-    frame:SetMovable(true)
-    frame:SetClampedToScreen(true)
+    -- Cadre protégé ouvert pour la première fois en combat (grimoire...) : ces réglages lui sont interdits
+    -- jusqu'à la fin du combat (ADDON_ACTION_BLOCKED) ; faits après.
+    CUI:AfterCombat(function()
+        frame:SetMovable(true)
+        frame:SetClampedToScreen(true)
+    end)
     local function locked()
         if allowed and not allowed() then return true end
         return frame:IsProtected() and _G.InCombatLockdown()

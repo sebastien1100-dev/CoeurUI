@@ -2,6 +2,12 @@
 
 La plus récente en premier. Phrases courtes, du point de vue du joueur.
 
+## 0.77.4 · 28/11/2026
+
+- Sorts et talents : ouvrir la fenêtre pour la première fois en combat faisait apparaître une erreur
+  « CoeurUI a tenté d'appeler la fonction protégée SetClampedToScreen » ; elle devient déplaçable à la fin du
+  combat (même chose pour toute fenêtre protégée habillée par CœurUI).
+
 ## 0.77.3 · 28/11/2026
 
 - Carte du monde : la fermer en combat pouvait faire apparaître une erreur « CoeurUI a tenté d'appeler la
